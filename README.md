@@ -110,6 +110,50 @@ async def main():
 asyncio.run(main())
 ```
 
+## Use From Codex CLI
+
+This repo includes a committed project-scoped Codex MCP config at `.codex/config.toml`.
+Once Codex treats this repo as a trusted project, it can launch the Personal Agent
+directly over stdio with no separate HTTP server process.
+
+Prerequisites:
+- Install dependencies: `pip install -r requirements.txt`
+- Ensure `fastmcp` is on your `PATH`
+- Optional env vars are forwarded through Codex for proxy tools:
+  `GITHUB_TOKEN`, `GITHUB_PERSONAL_ACCESS_TOKEN`, `BRAVE_API_KEY`
+
+Trust requirement:
+- Codex only loads project-scoped `.codex/config.toml` files for trusted projects.
+- If this repo is not trusted yet, add a user-level trust entry in `~/.codex/config.toml`:
+
+```toml
+[projects."/absolute/path/to/mcp_agent"]
+trust_level = "trusted"
+```
+
+Verification:
+- Run `codex mcp list` inside this repo and confirm `personal_agent` appears
+- In the Codex TUI, run `/mcp` and confirm the same server is available
+- A simple non-interactive smoke test looks like:
+
+```bash
+codex exec --color never --full-auto \
+  -c 'projects={"/absolute/path/to/mcp_agent"={trust_level="trusted"}}' \
+  'Use the personal_agent MCP server. Call its ping tool and return only the ping string.'
+```
+
+Expected result:
+
+```text
+pong — Personal Agent is running
+```
+
+Notes:
+- Codex uses the committed stdio MCP config; it does not need the separate experimental
+  Codex app-server protocol for this repo.
+- The existing HTTP flow (`python server.py` or `fastmcp run server.py:mcp --transport http --port 8000`)
+  still works for manual testing and other MCP clients.
+
 ## Install Into Cursor / Claude Desktop
 
 ```bash

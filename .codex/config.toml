@@ -1,0 +1,16 @@
+[mcp_servers.personal_agent]
+enabled = true
+command = "bash"
+args = [
+  "-lc",
+  "exec \"$(git rev-parse --show-toplevel)/.codex/run-personal-agent.sh\"",
+]
+env_vars = [
+  "PATH",
+  "HOME",
+  "GITHUB_TOKEN",
+  "GITHUB_PERSONAL_ACCESS_TOKEN",
+  "BRAVE_API_KEY",
+]
+startup_timeout_sec = 45.0
+tool_timeout_sec = 180.0
